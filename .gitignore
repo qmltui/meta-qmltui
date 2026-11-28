@@ -1,0 +1,9 @@
+build/
+downloads/
+sstate-cache/
+poky/
+meta-openembedded/
+meta-qt6/
+.kas*
+*.pyc
+__pycache__/

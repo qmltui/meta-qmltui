@@ -1,0 +1,14 @@
+# Licensing map for the meta-qmltui Yocto / OpenEmbedded layer (https://reuse.software).
+# Layer metadata, recipes, and kas configurations are MIT-licensed; built software
+# retains its upstream license (LGPL-3.0-only for QmlTui, BSD-3-Clause for qmltui-template).
+
+version = 1
+SPDX-PackageName = "meta-qmltui"
+SPDX-PackageSupplier = "Yosri Ayed"
+SPDX-PackageDownloadLocation = "https://github.com/qmltui/meta-qmltui"
+
+[[annotations]]
+path = ["**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Yosri Ayed"
+SPDX-License-Identifier = "MIT"

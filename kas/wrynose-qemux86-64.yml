@@ -1,0 +1,40 @@
+header:
+  version: 14
+
+machine: qemux86-64
+distro: poky
+target:
+  - core-image-minimal
+
+repos:
+  meta-qmltui:
+
+  poky:
+    url: https://git.yoctoproject.org/poky
+    branch: wrynose
+    layers:
+      meta:
+      meta-poky:
+      meta-yocto-bsp:
+
+  meta-openembedded:
+    url: https://git.openembedded.org/meta-openembedded
+    branch: wrynose
+    layers:
+      meta-oe:
+
+  meta-qt6:
+    url: https://code.qt.io/yocto/meta-qt6.git
+    branch: "6.10"
+
+local_conf_header:
+  headless-qt6: |
+    require conf/distro/include/qmltui-headless-qt6.inc
+  qmltui-demo: |
+    PACKAGECONFIG:append:pn-qmltui = " examples"
+    IMAGE_FEATURES += "ssh-server-dropbear"
+    IMAGE_INSTALL:append = " qmltui qmltui-examples qmltui-template"
+  spdx-and-licenses: |
+    INHERIT += "create-spdx"
+    COPY_LIC_MANIFEST = "1"
+    COPY_LIC_DIRS = "1"

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      kas_config:
+        description: "kas configuration to build in container"
+        required: false
+        default: "kas/scarthgap-qemux86-64.yml"
+        type: choice
+        options:
+          - kas/scarthgap-qemux86-64.yml
+          - kas/wrynose-qemux86-64.yml
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Static & REUSE validation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check REUSE licensing compliance
+        uses: fsfe/reuse-action@v5
+
+      - name: Validate kas YAML and recipe hygiene
+        shell: bash
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --user --break-system-packages pyyaml
+          python3 - <<'PY'
+          import pathlib, re, sys, yaml
+
+          root = pathlib.Path(".")
+
+          # 1. Validate kas YAML files
+          for yml in sorted((root / "kas").glob("*.yml")):
+              data = yaml.safe_load(yml.read_text(encoding="utf-8"))
+              assert isinstance(data, dict) and "header" in data and "repos" in data, f"Invalid kas file: {yml}"
+              assert "meta-qmltui" in data["repos"], f"meta-qmltui missing in {yml}"
+              print(f"OK kas: {yml}")
+
+          # 2. Validate layer.conf
+          layer_conf = (root / "conf/layer.conf").read_text(encoding="utf-8")
+          for key in ("BBFILE_COLLECTIONS", "LAYERDEPENDS_qmltui", "LAYERSERIES_COMPAT_qmltui"):
+              assert key in layer_conf, f"Missing {key} in conf/layer.conf"
+          assert "scarthgap" in layer_conf and "wrynose" in layer_conf
+
+          # 3. Validate BitBake recipes don't use unsupported S = "${WORKDIR}/git" or floating AUTOREV
+          for bb in sorted(root.rglob("*.bb")) + sorted(root.rglob("*.inc")):
+              text = bb.read_text(encoding="utf-8")
+              assert 'S = "${WORKDIR}/git"' not in text, f"Legacy S = WORKDIR/git in {bb}"
+              assert "AUTOREV" not in text, f"Floating AUTOREV in {bb}"
+              if bb.suffix == ".bb":
+                  assert re.search(r'SRCREV\s*\?\?=\s*"[0-9a-f]{40}"', text), f"Missing pinned 40-char SRCREV in {bb}"
+              print(f"OK recipe: {bb}")
+          PY
+
+  yocto-build:
+    name: Yocto kas build (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run yocto-check-layer and build qmltui + qmltui-template
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/work:rw" \
+            -w /work \
+            ghcr.io/siemens/kas/kas:latest \
+            build "${{ inputs.kas_config }}" --target qmltui --target qmltui-template
