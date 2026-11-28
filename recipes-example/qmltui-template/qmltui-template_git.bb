@@ -17,7 +17,7 @@ DEPENDS = " \
 QMLTUI_TEMPLATE_GIT_URI ??= "git://github.com/qmltui/template.git;protocol=https"
 SRCBRANCH ??= "main"
 PV = "0.1.0+git"
-SRCREV ??= "533e630f13f682b76b2e35d818091ca817dc0f8c"
+SRCREV ??= "97ca7e3c1f9dac3d66bd1167690e79b54c4952bb"
 
 SRC_URI = "${QMLTUI_TEMPLATE_GIT_URI};branch=${SRCBRANCH};destsuffix=${BP}"
 
