@@ -9,11 +9,22 @@ target:
 repos:
   meta-qmltui:
 
-  poky:
-    url: https://git.yoctoproject.org/poky
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    layers:
+      .: disabled
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
     branch: wrynose
     layers:
       meta:
+
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    branch: wrynose
+    layers:
       meta-poky:
       meta-yocto-bsp:
 
@@ -26,7 +37,7 @@ repos:
 
   meta-qt6:
     url: https://code.qt.io/yocto/meta-qt6.git
-    branch: "6.10"
+    branch: "6.12"
 
 local_conf_header:
   headless-qt6: |

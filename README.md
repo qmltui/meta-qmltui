@@ -6,8 +6,8 @@ Official OpenEmbedded / Yocto Project layer for **[QmlTui](https://github.com/qm
 
 This layer depends on:
 
-- **URI:** `https://git.yoctoproject.org/poky` (`meta` / `openembedded-core`)
-- **URI:** `https://code.qt.io/yocto/meta-qt6.git` (Qt **6.8+**, e.g. branch `6.8` for `scarthgap`, `6.10`+ for `wrynose`)
+- **URI:** `https://git.yoctoproject.org/poky` (`scarthgap`) or `openembedded-core` + `bitbake` + `meta-yocto` (`wrynose`)
+- **URI:** `https://code.qt.io/yocto/meta-qt6.git` (Qt **6.8+**, e.g. branch `6.8` for `scarthgap`, `6.12` for `wrynose`)
 - **URI:** `https://git.openembedded.org/meta-openembedded` (`meta-oe` and `meta-python`, required by `meta-qt6`)
 
 `meta-qmltui` includes a standalone `utf8proc` recipe (`recipes-support/utf8proc/utf8proc_2.11.3.bb`, `MIT & Unicode-DFS-2015`) so `qmltui` always links against a shared system `utf8proc` without `FetchContent`.
@@ -22,7 +22,7 @@ Build a minimal headless `qemux86-64` image with SSH (`dropbear`), `qmltui`, `qm
 # Yocto 5.0 LTS (Scarthgap + Qt 6.8)
 kas-container build kas/scarthgap-qemux86-64.yml
 
-# Yocto 6.0 LTS (Wrynose + Qt 6.10)
+# Yocto 6.0 LTS (Wrynose + Qt 6.12)
 kas-container build kas/wrynose-qemux86-64.yml
 ```
 
