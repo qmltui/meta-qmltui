@@ -56,7 +56,10 @@ jobs:
               assert 'S = "${WORKDIR}/git"' not in text, f"Legacy S = WORKDIR/git in {bb}"
               assert "AUTOREV" not in text, f"Floating AUTOREV in {bb}"
               if bb.suffix == ".bb":
-                  assert re.search(r'SRCREV\s*\?\?=\s*"[0-9a-f]{40}"', text), f"Missing pinned 40-char SRCREV in {bb}"
+                  if "git://" in text or "GIT_URI" in text:
+                      assert re.search(r'SRCREV\s*\?\?=\s*"[0-9a-f]{40}"', text), f"Missing pinned 40-char SRCREV in {bb}"
+                  else:
+                      assert re.search(r'SRC_URI\[sha256sum\]\s*=\s*"[0-9a-f]{64}"', text), f"Missing sha256sum in {bb}"
               print(f"OK recipe: {bb}")
           PY
 

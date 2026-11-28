@@ -22,6 +22,7 @@ repos:
     branch: scarthgap
     layers:
       meta-oe:
+      meta-python:
 
   meta-qt6:
     url: https://code.qt.io/yocto/meta-qt6.git
@@ -32,7 +33,7 @@ local_conf_header:
     require conf/distro/include/qmltui-headless-qt6.inc
   qmltui-demo: |
     PACKAGECONFIG:append:pn-qmltui = " examples"
-    IMAGE_FEATURES += "ssh-server-dropbear"
+    IMAGE_FEATURES += "ssh-server-dropbear empty-root-password allow-empty-password allow-root-login"
     IMAGE_INSTALL:append = " qmltui qmltui-examples qmltui-template"
   spdx-and-licenses: |
     INHERIT += "create-spdx"

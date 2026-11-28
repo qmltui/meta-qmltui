@@ -6,9 +6,10 @@
 # meta-qmltui intentionally does not ship a qtbase .bbappend so images that run
 # both a Qt Quick display GUI and a QmlTui SSH/serial console are unaffected.
 
-DISTRO_FEATURES:remove = "x11 wayland vulkan"
+# Removing x11/wayland/vulkan/opengl causes meta-qt6's qtbase recipe to select
+# no-opengl and omit xcb, wayland, vulkan, gl, gles2, eglfs, kms, and gbm.
+DISTRO_FEATURES:remove = "x11 wayland vulkan opengl"
 
-# Strip display-server, OpenGL/GLES, and QtWidgets backends from qtbase while
-# keeping the minimal/offscreen QPA plugins expected by meta-qt6's qtdeclarative.
-PACKAGECONFIG:remove:pn-qtbase = "x11 wayland vulkan gles2 gl widgets"
-PACKAGECONFIG:append:pn-qtbase = " minimal offscreen"
+# Trim extra desktop/input GUI features while keeping qtbase's core gui library
+# enabled for meta-qt6's qtdeclarative / qtsvg / qtshadertools dependencies.
+PACKAGECONFIG:remove:pn-qtbase = "widgets accessibility libinput xkbcommon"

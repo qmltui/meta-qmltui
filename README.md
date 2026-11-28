@@ -8,7 +8,9 @@ This layer depends on:
 
 - **URI:** `https://git.yoctoproject.org/poky` (`meta` / `openembedded-core`)
 - **URI:** `https://code.qt.io/yocto/meta-qt6.git` (Qt **6.8+**, e.g. branch `6.8` for `scarthgap`, `6.10`+ for `wrynose`)
-- **URI:** `https://git.openembedded.org/meta-openembedded` (`meta-oe`, for `utf8proc`)
+- **URI:** `https://git.openembedded.org/meta-openembedded` (`meta-oe` and `meta-python`, required by `meta-qt6`)
+
+`meta-qmltui` includes a standalone `utf8proc` recipe (`recipes-support/utf8proc/utf8proc_2.11.3.bb`, `MIT & Unicode-DFS-2015`) so `qmltui` always links against a shared system `utf8proc` without `FetchContent`.
 
 **Supported Yocto LTS series (`LAYERSERIES_COMPAT`):** `scarthgap` (5.0 LTS) and `wrynose` (6.0 LTS).
 
@@ -63,7 +65,7 @@ For GPU-less / headless boards, opt into the included fragment from `conf/local.
 require conf/distro/include/qmltui-headless-qt6.inc
 ```
 
-This strips `x11`, `wayland`, `vulkan`, `gles2`, `gl`, and `widgets` from `qtbase` while retaining `minimal` and `offscreen` for `meta-qt6`'s `qtdeclarative`.
+This removes `x11`, `wayland`, `vulkan`, and `opengl` from `DISTRO_FEATURES` (causing `meta-qt6`'s `qtbase` to select `no-opengl` and omit GPU/display backends) and trims `widgets`, `accessibility`, `libinput`, and `xkbcommon` while keeping `meta-qt6`'s `qtdeclarative` dependencies intact.
 
 ## Packaging Your Own QmlTui Application
 
@@ -96,7 +98,8 @@ SRCREV:pn-qmltui = "<commit-sha>"
 ## Licensing & SPDX Compliance
 
 - **Layer metadata** (recipes, `conf/`, `kas/`, documentation): **MIT** (see [`LICENSE`](LICENSE)).
-- **`qmltui` library recipe**: **`LGPL-3.0-only`** (linking `meta-oe`'s MIT-licensed `utf8proc` and `meta-qt6`).
+- **`qmltui` library recipe**: **`LGPL-3.0-only`** (linking `meta-qmltui`'s shared `utf8proc` and `meta-qt6`).
+- **`utf8proc` support recipe**: **`MIT & Unicode-DFS-2015`**.
 - **`qmltui-template` example recipe**: **`BSD-3-Clause`**.
 
 Both `kas/` configurations enable `INHERIT += "create-spdx"` and `COPY_LIC_MANIFEST = "1"` so Yocto generates SPDX SBOMs and license manifests automatically. See the [QmlTui Deployment & LGPL-3.0 Compliance Guide](https://qmltui.github.io/guides/deployment) for LGPLv3 requirements on embedded devices (including locked-down hardware / Installation Information and `INCOMPATIBLE_LICENSE` audits).
@@ -106,3 +109,8 @@ QmlTui is open source under `LGPL-3.0-only`. If your project requires different 
 ## Roadmap (Phase 2)
 
 Official QmlTui add-on modules (`QmlTui.Charts`, `QmlTui.Markdown`, `QmlTui.PtyView`, and `QmlTui.TVision`) will receive recipes in `meta-qmltui` once those repositories add CMake `install()` and `*Config.cmake` package exports.
+
+## Patches & Maintainer
+
+- **Maintainer:** Yosri Ayed (<https://github.com/qmltui/meta-qmltui>)
+- **Submitting patches:** Submit pull requests or patches via GitHub Issues / Pull Requests at <https://github.com/qmltui/meta-qmltui>. Contributions to layer metadata are accepted under the MIT license.

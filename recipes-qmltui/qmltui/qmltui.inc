@@ -25,7 +25,7 @@ SRC_URI = "${QMLTUI_GIT_URI};branch=${SRCBRANCH};destsuffix=${BP}"
 
 # Keep QMLTUI_INSTALL_QMLDIR prefix-relative so QmlTuiConfig.cmake resolves
 # QmlTui_QML_IMPORT_PATH inside ${RECIPE_SYSROOT} when cross-compiling consumers.
-QMLTUI_REL_QMLDIR = "${@os.path.relpath(d.getVar('QT6_INSTALL_QMLDIR'), d.getVar('prefix'))}"
+QMLTUI_REL_QMLDIR = "${@os.path.relpath(d.getVar('QT6_INSTALL_QMLDIR'), d.getVar('prefix') + '/')}"
 
 PACKAGECONFIG ??= "private-qt"
 PACKAGECONFIG[private-qt] = "-DQMLTUI_ENABLE_PRIVATE_QT=ON,-DQMLTUI_ENABLE_PRIVATE_QT=OFF"
@@ -38,7 +38,7 @@ EXTRA_OECMAKE += " \
     -DQMLTUI_BUILD_BENCHMARKS=OFF \
     -DQMLTUI_ENABLE_RUNNER=OFF \
     -DQMLTUI_USE_SYSTEM_UTF8PROC=ON \
-    -DQMLTUI_INSTALL_QMLDIR=${QMLTUI_REL_QMLDIR} \
+    -DQMLTUI_INSTALL_QMLDIR:STRING=${QMLTUI_REL_QMLDIR} \
     -DCMAKE_SKIP_RPATH=ON \
 "
 
