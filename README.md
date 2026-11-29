@@ -26,7 +26,13 @@ kas-container build kas/scarthgap-qemux86-64.yml
 kas-container build kas/wrynose-qemux86-64.yml
 ```
 
-Boot the image in QEMU (`kas-container shell kas/scarthgap-qemux86-64.yml -c "runqemu nographic"`) and run `qmltui_gallery`, `my_app`, `charts_hello`, `markdown_hello`, `ptyview_hello`, or `tvision_hello` directly on the serial console or over SSH.
+Boot the image in QEMU with userspace networking (`slirp` avoids needing `/dev/net/tun` inside `kas-container`):
+
+```sh
+kas-container shell kas/scarthgap-qemux86-64.yml -c "runqemu slirp nographic"
+```
+
+Log in as `root` (no password in the demo `kas/` configs), set your terminal size if needed (for example `stty rows 30 cols 100`), and run `qmltui_gallery`, `my_app`, `charts_hello`, `markdown_hello`, `ptyview_hello`, or `tvision_hello`. Press `Ctrl+A` then `X` to exit QEMU.
 
 ## Adding `meta-qmltui` to an Existing Build
 
