@@ -44,8 +44,12 @@ local_conf_header:
     require conf/distro/include/qmltui-headless-qt6.inc
   qmltui-demo: |
     PACKAGECONFIG:append:pn-qmltui = " examples"
+    PACKAGECONFIG:append:pn-qmltui-charts = " examples"
+    PACKAGECONFIG:append:pn-qmltui-markdown = " examples"
+    PACKAGECONFIG:append:pn-qmltui-ptyview = " examples"
+    PACKAGECONFIG:append:pn-qmltui-tvision = " examples"
     IMAGE_FEATURES += "ssh-server-dropbear empty-root-password allow-empty-password allow-root-login"
-    IMAGE_INSTALL:append = " qmltui qmltui-examples qmltui-template"
+    IMAGE_INSTALL:append = " packagegroup-qmltui-addons qmltui-examples qmltui-charts-examples qmltui-markdown-examples qmltui-ptyview-examples qmltui-tvision-examples qmltui-template"
   spdx-and-licenses: |
     INHERIT += "create-spdx"
     COPY_LIC_MANIFEST = "1"

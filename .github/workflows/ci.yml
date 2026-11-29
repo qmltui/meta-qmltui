@@ -55,7 +55,7 @@ jobs:
               text = bb.read_text(encoding="utf-8")
               assert 'S = "${WORKDIR}/git"' not in text, f"Legacy S = WORKDIR/git in {bb}"
               assert "AUTOREV" not in text, f"Floating AUTOREV in {bb}"
-              if bb.suffix == ".bb":
+              if bb.suffix == ".bb" and "inherit packagegroup" not in text:
                   if "SRCREV" in text or bb.name.endswith("_git.bb"):
                       assert re.search(r'SRCREV\s*\?\?=\s*"[0-9a-f]{40}"', text), f"Missing pinned 40-char SRCREV in {bb}"
                   else:
@@ -70,10 +70,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run yocto-check-layer and build qmltui + qmltui-template
+      - name: Run yocto-check-layer and build qmltui, add-ons, and qmltui-template
         run: |
           docker run --rm \
             -v "${{ github.workspace }}:/work:rw" \
             -w /work \
             ghcr.io/siemens/kas/kas:latest \
-            build "${{ inputs.kas_config }}" --target qmltui --target qmltui-template
+            build "${{ inputs.kas_config }}" \
+              --target qmltui \
+              --target qmltui-charts \
+              --target qmltui-markdown \
+              --target qmltui-ptyview \
+              --target qmltui-tvision \
+              --target qmltui-template
